@@ -29,6 +29,7 @@
       <input type="text" class="form-control" id="biayaLayananInput" v-model="tax">
     </div>
     <button class="btn btn-primary" @click="convertQRIS">Convert</button>
+    <div v-if="error" class="alert alert-danger mt-4" role="alert">{{ error }}</div>
     <div v-if="result" class="mt-4">
       <p><strong>Result:</strong></p>
       <img :src="generateQRCode(result)" alt="QRIS Image">
@@ -38,6 +39,7 @@
 
 <script>
 import QRCode from 'qrcode';
+import { ubahKeDinamis } from './qris';
 
 export default {
   data() {
@@ -47,65 +49,23 @@ export default {
       isLayananEnabled: false,
       layananOption: 'r',
       tax: '',
-      result: ''
+      result: '',
+      error: ''
     };
   },
   methods: {
-    async convertQRIS() {
-      const qris = this.qris;
-      const qty = this.qty;
-      const yn = this.isLayananEnabled ? 'y' : 'n';
-      const tax = this.tax;
+    convertQRIS() {
+      const biaya = this.isLayananEnabled
+        ? { jenis: this.layananOption === 'r' ? 'rupiah' : 'persen', nilai: this.tax }
+        : null;
 
-      // Implementasi logika konversi QRIS
-      const convertQris = (qris, qty, tax = '') => {
-        qris = qris.slice(0, -4);
-        const step1 = qris.replace("010211", "010212");
-        const step2 = step1.split("5802ID");
-        let uang = "54" + qty.length.toString().padStart(2, '0') + qty;
-
-        if (tax === '') {
-          uang += "5802ID";
-        } else {
-          uang += tax + "5802ID";
-        }
-
-        const fix = step2[0] + uang + step2[1];
-        const result = fix + convertCRC16(fix);
-
-        return result;
-      };
-
-      // Implementasi fungsi CRC16
-      const convertCRC16 = (str) => {
-        let crc = 0xFFFF;
-        const strlen = str.length;
-
-        for (let c = 0; c < strlen; c++) {
-          crc ^= str.charCodeAt(c) << 8;
-          for (let i = 0; i < 8; i++) {
-            if (crc & 0x8000) {
-              crc = (crc << 1) ^ 0x1021;
-            } else {
-              crc = crc << 1;
-            }
-          }
-        }
-
-        let hex = crc & 0xFFFF;
-        hex = hex.toString(16).toUpperCase();
-        if (hex.length === 3) {
-          hex = "0" + hex;
-        }
-
-        return hex;
-      };
-
-      // Memanggil fungsi konversi QRIS dengan parameter yang sesuai
-      const result = convertQris(qris, qty, yn === 'y' ? tax : '');
-
-      // Mengupdate hasil pada state 'result'
-      this.result = result;
+      this.result = '';
+      this.error = '';
+      try {
+        this.result = ubahKeDinamis(this.qris, this.qty, biaya);
+      } catch (err) {
+        this.error = err.message;
+      }
     },
 
     generateQRCode(data) {
