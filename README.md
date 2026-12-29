@@ -4,6 +4,8 @@ Mengubah QRIS statis menjadi QRIS dinamis dengan nominal yang sudah terisi, jadi
 
 Semua proses berjalan di browser. Data QRIS tidak dikirim ke server mana pun.
 
+**[Coba langsung di sini](https://ricochandra13.github.io/qris-converter-vuejs/)**
+
 ## Cara pakai
 
 1. Tempel isi teks QRIS statis, yaitu hasil pindai kode QR-nya dan bukan gambarnya.
