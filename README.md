@@ -15,7 +15,7 @@ Sebelum dipakai untuk transaksi sungguhan, coba dulu dengan nominal kecil dan pa
 
 ## Menjalankan di komputer
 
-Perlu Node.js.
+Perlu Node.js 22.13 atau 24 ke atas.
 
 ```bash
 git clone https://github.com/ricochandra13/qris-converter-vuejs.git
